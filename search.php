@@ -1,6 +1,7 @@
 <?php
 require_once("config.php");
 require_once("classes/SiteResultProvider.php");
+require_once("classes/ImageResultsProvider.php");
 
 if(isset($_GET["term"])){
 $term=$_GET["term"];
@@ -18,11 +19,17 @@ $page = isset($_GET["page"]) ?$_GET["page"]:1;
 
     <head>
         <title>Welcome to Doodle</title>
+        <!-- Fancybox v5 CSS -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5/dist/fancybox/fancybox.css"/>
         <link rel="stylesheet" type="text/css" href="assets/css/style.css">
-        <script
-            src="https://code.jquery.com/jquery-4.0.0.min.js"
-            integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao="
-            crossorigin="anonymous"></script>
+        <!-- jQuery 3 (required by Masonry jQuery plugin) -->
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js" crossorigin="anonymous"></script>
+        <!-- Fancybox v5 standalone JS - must load before body so Fancybox.bind() is available -->
+        <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5/dist/fancybox/fancybox.umd.js"></script>
+        <!-- Masonry jQuery plugin - must load before body so grid.masonry() works -->
+        <script src="https://unpkg.com/masonry-layout@4/dist/masonry.pkgd.min.js"></script>
+        <!-- Custom script - must load before body so loadImage() is defined when inline scripts run -->
+        <script type="text/javascript" src="assets/js/script.js"></script>
     </head>
 
     <body>
@@ -39,7 +46,7 @@ $page = isset($_GET["page"]) ?$_GET["page"]:1;
                     <div class="searchContainer">
                         <form action="search.php" method="GET">
                             <div class="searchBarContainer">
-                                <input type="hidden" name="type" value="<?php  $type ?>"> 
+                                <input type="hidden" name="type" value="<?php  echo $type ?>"> 
                                 <input class="searchBox" type="text" name="term" value="<?php echo $term ?>">
                                 <button class="searchButton">
                                     <img src="assets/images/icons/search.png">
@@ -67,8 +74,14 @@ $page = isset($_GET["page"]) ?$_GET["page"]:1;
 
         <div class="mainResultsSection">
         <?php 
-        $resultsProvider= new SiteResultProvider($con);
-        $pageSize=20;
+        if($type=="sites"){
+            $resultsProvider= new SiteResultProvider($con);
+            $pageSize=20;
+        }else{
+            $resultsProvider= new ImageResultsProvider($con);
+            $pageSize=30;
+        }
+
         $numResults= $resultsProvider->getNumResults($term);
         echo "<p class='resultsCount'> $numResults results found </p>";
         echo  $resultsProvider->getResultsHtml($page,$pageSize,$term);
@@ -127,6 +140,6 @@ $page = isset($_GET["page"]) ?$_GET["page"]:1;
 
         </div>
     </div>
-        <script type="text/javascript" src="assets/js/script.js"> </script>
+<!-- Scripts moved to <head> so loadImage() is defined before inline scripts in gridItems execute -->
     </body>
 </html>
